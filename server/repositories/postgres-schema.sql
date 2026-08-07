@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS sources (
+  id BIGSERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL CHECK (type IN ('rss', 'rsshub')),
+  source TEXT NOT NULL,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  pull_limit INTEGER NOT NULL DEFAULT 20,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS items (
+  id BIGSERIAL PRIMARY KEY,
+  source_id BIGINT NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  guid TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  link TEXT NOT NULL DEFAULT '',
+  pub_date TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(source_id, guid)
+);
+CREATE TABLE IF NOT EXISTS drafts (
+  id UUID PRIMARY KEY,
+  article_json JSONB NOT NULL,
+  source_name TEXT NOT NULL,
+  source_url TEXT NOT NULL,
+  theme TEXT NOT NULL,
+  style_json JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value_json JSONB NOT NULL);
