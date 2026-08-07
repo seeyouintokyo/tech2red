@@ -1,4 +1,8 @@
 import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom';
+import { NewsPage } from '../features/news/NewsPage';
+import { SettingsPage } from '../features/news/SettingsPage';
+import { SourcesPage } from '../features/news/SourcesPage';
+import '../features/news/news.css';
 
 function Placeholder({ title }: { title: string }) {
   return <section><h1>{title}</h1></section>;
@@ -25,9 +29,9 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route path="/" element={<Navigate replace to="/news" />} />
-        <Route path="/news" element={<Placeholder title="资讯" />} />
-        <Route path="/sources" element={<Placeholder title="信源" />} />
-        <Route path="/settings" element={<Placeholder title="设置" />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/sources" element={<SourcesPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/cards/:draftId" element={<Placeholder title="卡片编辑器" />} />
         <Route path="*" element={<Placeholder title="页面不存在" />} />
       </Route>
