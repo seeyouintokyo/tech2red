@@ -12,6 +12,9 @@ test('RSS item becomes editable cards and downloads as PNG and ZIP', async ({ pa
   await page.goto('/news');
   await page.getByRole('button', { name: '立即拉取' }).click();
   await expect(page.getByText('Fixture AI News')).toBeVisible();
+  await page.getByRole('button', { name: '立即拉取' }).click();
+  await expect(page.getByText(/新增 0 · 跳过 1/)).toBeVisible();
+  await expect(page.getByText('Fixture AI News')).toHaveCount(1);
   await page.getByRole('button', { name: '做卡片' }).click();
   await expect(page).toHaveURL(/\/cards\//);
   await expect(page.getByLabel('封面标题')).toHaveValue('Fixture AI News');
@@ -37,4 +40,8 @@ test('RSS item becomes editable cards and downloads as PNG and ZIP', async ({ pa
   expect(names[0]).toBe('01-cover.png');
   expect(names.length).toBeGreaterThanOrEqual(2);
   for (const name of names) expect((await zip.file(name)!.async('uint8array')).byteLength).toBeGreaterThan(0);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await page.locator('.card-editor').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
