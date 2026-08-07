@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    ports:
+      - "17395:17395"
+    environment:
+      - RSSHUB_BASE_URL=http://rsshub:1200
+      - PORT=17395
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - rsshub
+    networks:
+      - appnet
+    restart: unless-stopped
+
+  rsshub:
+    image: diygod/rsshub:latest
+    ports:
+      - "17200:1200"
+    environment:
+      - NODE_ENV=production
+      - CACHE_TYPE=memory
+    networks:
+      - appnet
+    restart: unless-stopped
+
+networks:
+  appnet:
+    driver: bridge

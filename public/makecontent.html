@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>创作 · AI 资讯聚合</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.counter { font-size: 12px; color: var(--muted); float: right; }
+.counter.over { color: var(--primary); font-weight: 700; }
+.upzone {
+  border: 2px dashed var(--line); border-radius: 12px; padding: 22px; text-align: center;
+  color: var(--muted); background: #fff; cursor: pointer;
+}
+.upzone:hover { border-color: var(--accent); }
+.thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.thumbs .th { position: relative; width: 92px; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs .del {
+  position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(23,32,51,.62); color: #fff; border: none; cursor: pointer; font-size: 12px; line-height: 1;
+}
+.item-info { background: var(--surface-warm); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="card">
+    <h2>素材</h2>
+    <div class="item-info" id="itemInfo">未选择资讯条目（可直接在下方补充信息后创作）</div>
+    <div style="height:12px"></div>
+    <div class="upzone" id="upzone">
+      点击选择图片，或直接 Ctrl+V 粘贴截图
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="field" style="margin-top:14px"><label>补充信息（与素材一起送给创作模型）</label>
+      <textarea id="extraInfo" rows="3" placeholder="想强调的角度、目标读者、口吻等"></textarea></div>
+    <button class="btn primary" id="btnCreate">创作内容</button>
+  </div>
+
+  <div class="card" id="editCard" style="display:none">
+    <h2>编辑生成内容</h2>
+    <div class="grid2">
+      <div class="field"><label>封面角标 <span class="counter" data-for="cover_word"></span></label>
+        <input type="text" id="cover_word"></div>
+      <div class="field"><label>封面 emoji <span class="counter" data-for="cover_emoji"></span></label>
+        <input type="text" id="cover_emoji"></div>
+      <div class="field"><label>封面大标题（≤15）<span class="counter" data-for="cover_title" data-max="15"></span></label>
+        <input type="text" id="cover_title"></div>
+      <div class="field"><label>封面副标题（≤20）<span class="counter" data-for="cover_description" data-max="20"></span></label>
+        <input type="text" id="cover_description"></div>
+    </div>
+    <div class="field"><label>笔记标题（≤20）<span class="counter" data-for="title" data-max="20"></span></label>
+      <input type="text" id="title"></div>
+    <div class="field"><label>正文 <span class="counter" data-for="content"></span></label>
+      <textarea id="content" rows="7"></textarea></div>
+    <button class="btn warm" id="btnRender">渲染图片</button>
+  </div>
+
+  <div class="card" id="previewCard" style="display:none">
+    <h2>预览（小红书样式）</h2>
+    <div class="xhs-card">
+      <div class="xhs-left" id="carousel"></div>
+      <div class="xhs-right">
+        <div class="t" id="pvTitle" title="点击复制"></div>
+        <div class="c" id="pvContent" title="点击复制"></div>
+        <div class="copy-hint">点击标题或正文即可复制到剪贴板</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('nav').innerHTML = nav('makecontent.html');
+
+const params = new URLSearchParams(location.search);
+const itemId = params.get('itemId');
+let item = null;
+let images = []; // 已上传图片 url 列表
+
+// ---- 素材载入 ----
+if (itemId) {
+  api('/api/items/' + itemId).then(i => {
+    item = i;
+    document.getElementById('itemInfo').innerHTML =
+      `<b>${esc(i.title)}</b><br>${esc(i.summary)}<br><a href="${esc(i.link)}" target="_blank">${esc(i.link)}</a>`;
+  }).catch(e => toast(e.message));
+}
+
+// ---- 图片上传（粘贴 + 文件选择）----
+const upzone = document.getElementById('upzone');
+const fileInput = document.getElementById('fileInput');
+upzone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => [...fileInput.files].forEach(uploadFile));
+document.addEventListener('paste', e => {
+  const items = (e.clipboardData || {}).items || [];
+  for (const it of items) {
+    if (it.type && it.type.startsWith('image/')) uploadFile(it.getAsFile());
+  }
+});
+
+function uploadFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const r = await api('/api/upload', { method: 'POST', body: {
+        name: file.name || 'paste.png', type: file.type, data: reader.result
+      }});
+      images.push(r.url);
+      renderThumbs();
+      toast('图片已上传');
+    } catch (e) { toast('上传失败：' + e.message); }
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderThumbs() {
+  document.getElementById('thumbs').innerHTML = images.map((u, i) =>
+    `<div class="th"><img src="${u}"><button class="del" onclick="delImg(${i})">×</button></div>`).join('');
+}
+function delImg(i) { images.splice(i, 1); renderThumbs(); }
+
+// ---- 字数计数 ----
+const LIMITS = { cover_title: 15, cover_description: 20, title: 20 };
+const FIELDS = ['cover_word', 'cover_title', 'cover_description', 'cover_emoji', 'title', 'content'];
+function updateCounters() {
+  document.querySelectorAll('.counter').forEach(c => {
+    const id = c.dataset.for;
+    const len = (document.getElementById(id).value || '').length;
+    const max = LIMITS[id];
+    c.textContent = max ? `${len}/${max}` : `${len} 字`;
+    c.classList.toggle('over', !!max && len > max);
+  });
+}
+FIELDS.forEach(id => document.getElementById(id).addEventListener('input', updateCounters));
+
+function getFields() {
+  const o = {};
+  FIELDS.forEach(id => o[id] = document.getElementById(id).value);
+  return o;
+}
+
+// ---- 创作 ----
+btnCreate.addEventListener('click', async () => {
+  btnCreate.disabled = true; btnCreate.textContent = '创作中…';
+  try {
+    const r = await api('/api/create', { method: 'POST', body: {
+      item_id: itemId ? parseInt(itemId, 10) : undefined,
+      extra_info: extraInfo.value, images
+    }});
+    FIELDS.forEach(id => document.getElementById(id).value = r[id] || '');
+    updateCounters();
+    editCard.style.display = '';
+    editCard.scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { toast('创作失败：' + e.message, 5000); }
+  finally { btnCreate.disabled = false; btnCreate.textContent = '创作内容'; }
+});
+
+// ---- 渲染 ----
+btnRender.addEventListener('click', async () => {
+  btnRender.disabled = true; btnRender.textContent = '渲染中…';
+  try {
+    const r = await api('/api/render', { method: 'POST', body: { fields: getFields(), images } });
+    showPreview(r.images, getFields());
+    toast('渲染完成');
+  } catch (e) { toast(e.message, 5000); }
+  finally { btnRender.disabled = false; btnRender.textContent = '渲染图片'; }
+});
+
+// ---- 预览：轮播 + 点击复制 ----
+let slides = [], cur = 0;
+function showPreview(urls, fields) {
+  slides = urls; cur = 0;
+  const box = document.getElementById('carousel');
+  box.innerHTML = urls.map((u, i) =>
+    `<img class="slide ${i === 0 ? 'on' : ''}" src="${u}">`).join('') +
+    (urls.length > 1 ?
+      `<button class="xhs-arrow prev" onclick="go(-1)">‹</button>
+       <button class="xhs-arrow next" onclick="go(1)">›</button>
+       <div class="xhs-dots">${urls.map((_, i) =>
+         `<span class="${i === 0 ? 'on' : ''}" onclick="goTo(${i})"></span>`).join('')}</div>` : '');
+  pvTitle.textContent = fields.title;
+  pvContent.textContent = fields.content;
+  previewCard.style.display = '';
+  previewCard.scrollIntoView({ behavior: 'smooth' });
+}
+function go(d) { goTo((cur + d + slides.length) % slides.length); }
+function goTo(i) {
+  cur = i;
+  document.querySelectorAll('#carousel .slide').forEach((el, j) => el.classList.toggle('on', j === i));
+  document.querySelectorAll('#carousel .xhs-dots span').forEach((el, j) => el.classList.toggle('on', j === i));
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('已复制到剪贴板');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove();
+    toast('已复制到剪贴板');
+  }
+}
+pvTitle.addEventListener('click', () => copyText(pvTitle.textContent));
+pvContent.addEventListener('click', () => copyText(pvContent.textContent));
+</script>
+</body>
+</html>

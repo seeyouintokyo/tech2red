@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>首页 · AI 资讯聚合</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="card" style="display:flex;align-items:center;gap:14px;">
+    <button class="btn primary" id="btnFetch">拉取</button>
+    <span id="fetchResult" style="color:var(--text-2);font-size:14px;"></span>
+  </div>
+  <div id="groups"></div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('nav').innerHTML = nav('index.html');
+
+async function load() {
+  const [sources, items] = await Promise.all([api('/api/sources'), api('/api/items')]);
+  const box = document.getElementById('groups');
+  if (sources.length === 0) {
+    box.innerHTML = '<div class="card">还没有信源，去 <a href="sources.html">信源配置</a> 添加一个吧。</div>';
+    return;
+  }
+  box.innerHTML = sources.map(s => {
+    const list = items.filter(i => i.source_id === s.id);
+    return `<div class="card">
+      <h2>${esc(s.name)}
+        <span class="badge ${s.enabled ? '' : 'gray'}">${s.enabled ? '已启用' : '已停用'}</span>
+        ${s.type === 'rsshub' ? '<span class="badge">RSSHub</span>' : '<span class="badge red">RSS</span>'}
+        ${s.translate ? '<span class="badge">自动翻译</span>' : ''}
+        <span class="count">${list.length} 条</span>
+      </h2>
+      ${list.length === 0 ? '<div style="color:var(--muted)">暂无资讯，点击上方「拉取」。</div>' :
+        list.map(i => itemHtml(i)).join('')}
+    </div>`;
+  }).join('');
+}
+
+function itemHtml(i) {
+  const hasT = i.translated === 1 && i.translated_title;
+  const transS = (i.translated_summary || i.summary || '');
+  // D4：原文/译文两份文本都挂到 dataset，切换按钮读 dataset 真实切换
+  return `<div class="item" data-id="${i.id}"
+    data-orig-t="${esc(i.title)}" data-orig-s="${esc(i.summary || '')}"
+    data-trans-t="${esc(hasT ? i.translated_title : '')}" data-trans-s="${esc(hasT ? transS : '')}">
+    <div class="item-content">
+      <div class="title">
+        <a href="${esc(i.link)}" target="_blank" rel="noopener" class="t-main">${esc(hasT ? i.translated_title : i.title)}</a>
+        ${hasT ? '<span class="badge red">已翻译</span> <a href="javascript:;" class="t-toggle" style="font-size:12px">查看原文</a>' : ''}
+      </div>
+      <div class="summary s-main">${esc(hasT ? transS : i.summary)}</div>
+    </div>
+    <div class="ops">
+      <button class="btn small" onclick="doAinews(${i.id}, this)">AINews</button>
+      <a class="btn small warm" href="makecontent.html?itemId=${i.id}">创作</a>
+      <button class="btn small" onclick="doRemove(${i.id}, this)">移除</button>
+    </div>
+    <span class="date">${fmtDate(i.pub_date || i.created_at)}</span>
+  </div>`;
+}
+
+// 原文 / 译文切换（D4：从 dataset 取两份文本，而非缓存当前 DOM 显示内容）
+document.getElementById('groups').addEventListener('click', e => {
+  if (!e.target.classList.contains('t-toggle')) return;
+  const item = e.target.closest('.item');
+  const t = item.querySelector('.t-main');
+  const s = item.querySelector('.s-main');
+  const showingTrans = e.target.textContent === '查看原文';
+  if (showingTrans) {
+    t.textContent = item.dataset.origT; s.textContent = item.dataset.origS;
+    e.target.textContent = '查看译文';
+  } else {
+    t.textContent = item.dataset.transT; s.textContent = item.dataset.transS;
+    e.target.textContent = '查看原文';
+  }
+});
+
+async function doRemove(id, btn) {
+  if (!confirm('确定移除该条目？')) return;
+  await api(`/api/items/${id}/remove`, { method: 'POST' });
+  btn.closest('.item').remove();
+  toast('已移除');
+}
+
+async function doAinews(id, btn) {
+  btn.disabled = true; btn.textContent = '执行中…';
+  try {
+    const r = await api(`/api/items/${id}/ainews`, { method: 'POST' });
+    const wc = r.wechat.error ? `微信失败：${r.wechat.error}` : `微信成功 ${r.wechat.sent} 条`;
+    const fs = r.feishu.error ? `飞书失败：${r.feishu.error}` : `飞书已归档：${r.feishu.doc_url}`;
+    toast(`${wc}；${fs}`, 6000);
+  } catch (e) {
+    toast('AINews 失败：' + e.message, 5000);
+  } finally {
+    btn.disabled = false; btn.textContent = 'AINews';
+  }
+}
+
+document.getElementById('btnFetch').addEventListener('click', async e => {
+  const btn = e.target;
+  btn.disabled = true; btn.textContent = '拉取中…';
+  try {
+    const r = await api('/api/fetch', { method: 'POST' });
+    let msg = `新增 ${r.added} 条 / 跳过 ${r.skipped} 条`;
+    if (r.errors && r.errors.length) {
+      msg += `；${r.errors.length} 个信源失败（${r.errors.map(x => x.source).join('、')}）`;
+    }
+    document.getElementById('fetchResult').textContent = msg;
+    toast(msg, 5000);
+    if (r.added > 0) load();
+  } catch (err) {
+    toast('拉取失败：' + err.message, 5000);
+  } finally {
+    btn.disabled = false; btn.textContent = '拉取';
+  }
+});
+
+load().catch(e => toast(e.message));
+</script>
+</body>
+</html>

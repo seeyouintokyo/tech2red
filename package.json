@@ -1,0 +1,20 @@
+{
+  "name": "ai-news-aggregator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI 资讯聚合与内容创作本地应用（基于 RSSHub）",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "check-style": "node scripts/check-style.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "express": "^4.21.2",
+    "playwright": "^1.49.1",
+    "rss-parser": "^3.13.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

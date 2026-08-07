@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 本地自测用 RSS feed：无需外网/RSSHub 即可验证拉取链路 -->
+<rss version="2.0">
+  <channel>
+    <title>本地自测 Feed</title>
+    <link>http://localhost:17395/</link>
+    <description>self-test feed</description>
+    <item>
+      <title>测试条目一：本地聚合链路验证</title>
+      <link>http://localhost:17395/test/1</link>
+      <guid>selftest-1</guid>
+      <pubDate>Mon, 27 Jul 2026 08:00:00 GMT</pubDate>
+      <description>这是一条用于自测的摘要内容，验证拉取、去重与展示流程。</description>
+    </item>
+    <item>
+      <title>测试条目二：广告拦截关键词命中样例</title>
+      <link>http://localhost:17395/test/2</link>
+      <guid>selftest-2</guid>
+      <pubDate>Mon, 27 Jul 2026 07:00:00 GMT</pubDate>
+      <description>包含广告一词，配置屏蔽关键词后应被丢弃。</description>
+    </item>
+    <item>
+      <title>Test Item Three English Title</title>
+      <link>http://localhost:17395/test/3</link>
+      <guid>selftest-3</guid>
+      <pubDate>Mon, 27 Jul 2026 06:00:00 GMT</pubDate>
+      <description>English summary for translation pipeline testing.</description>
+    </item>
+  </channel>
+</rss>

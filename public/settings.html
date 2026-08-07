@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统配置 · AI 资讯聚合</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.sub-card { background: var(--surface-warm); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+.sub-card h3 { margin: 0 0 10px; font-size: 14px; color: var(--text-2); }
+.list-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.list-row input[type=text] { flex: 1; }
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="card">
+    <h2>LLM（OpenAI 兼容协议）</h2>
+    <div class="grid2">
+      <div class="field"><label>base_url（如 https://api.openai.com/v1）</label><input type="text" id="llm_base"></div>
+      <div class="field"><label>api_key</label><input type="password" id="llm_key"></div>
+      <div class="field"><label>通用 model</label><input type="text" id="llm_model" placeholder="如 gpt-4o-mini"></div>
+    </div>
+    <div class="grid2">
+      <div class="sub-card"><h3>translate 用途覆盖（留空用通用）</h3>
+        <div class="field"><label>model</label><input type="text" id="llm_translate_model"></div></div>
+      <div class="sub-card"><h3>editor 用途覆盖（AINews 改写）</h3>
+        <div class="field"><label>model</label><input type="text" id="llm_editor_model"></div></div>
+      <div class="sub-card"><h3>creator 用途覆盖（创作内容）</h3>
+        <div class="field"><label>model</label><input type="text" id="llm_creator_model"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>飞书</h2>
+    <div class="grid2">
+      <div class="field"><label>appid</label><input type="text" id="fs_appid"></div>
+      <div class="field"><label>secret</label><input type="password" id="fs_secret"></div>
+      <div class="field"><label>space_id（知识库）</label><input type="text" id="fs_space"></div>
+      <div class="field"><label>parent_node_token</label><input type="text" id="fs_parent"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>微信</h2>
+    <div class="field"><label>gateway_url</label><input type="text" id="wx_gateway" placeholder="http://localhost:xxxx/send"></div>
+    <div class="sub-card">
+      <h3><label class="switch-row"><input type="checkbox" id="wx_dm_enabled"> 私聊总开关</label></h3>
+      <div id="dmList"></div>
+      <button class="btn small" onclick="addRow('dm')">+ 添加私聊 wxid</button>
+    </div>
+    <div class="sub-card">
+      <h3><label class="switch-row"><input type="checkbox" id="wx_room_enabled"> 群聊总开关</label></h3>
+      <div id="roomList"></div>
+      <button class="btn small" onclick="addRow('room')">+ 添加群名称</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>屏蔽关键词</h2>
+    <div class="field"><label>每行一个；命中标题或摘要（不区分大小写）的条目将被直接丢弃</label>
+      <textarea id="blocked" rows="4" placeholder="广告&#10;推广"></textarea></div>
+  </div>
+
+  <button class="btn primary" id="btnSave" style="font-size:15px;padding:10px 30px;">保存全部配置</button>
+</div>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('nav').innerHTML = nav('settings.html');
+
+function addRow(kind, value = '', enabled = true) {
+  const box = document.getElementById(kind === 'dm' ? 'dmList' : 'roomList');
+  const row = document.createElement('div');
+  row.className = 'list-row';
+  row.innerHTML = `<input type="text" value="${esc(value)}" placeholder="${kind === 'dm' ? 'wxid' : '群名称'}">
+    <label class="switch-row"><input type="checkbox" ${enabled ? 'checked' : ''}> 启用</label>
+    <button class="btn small" onclick="this.parentElement.remove()">删除</button>`;
+  box.appendChild(row);
+}
+
+function readRows(kind) {
+  const box = document.getElementById(kind === 'dm' ? 'dmList' : 'roomList');
+  const key = kind === 'dm' ? 'wxid' : 'roomName';
+  return [...box.querySelectorAll('.list-row')].map(r => ({
+    [key]: r.querySelector('input[type=text]').value.trim(),
+    enabled: r.querySelector('input[type=checkbox]').checked
+  })).filter(x => x[key]);
+}
+
+async function load() {
+  const c = await api('/api/config');
+  llm_base.value = c.llm.base_url; llm_key.value = c.llm.api_key; llm_model.value = c.llm.model;
+  llm_translate_model.value = (c.llm.overrides.translate || {}).model || '';
+  llm_editor_model.value = (c.llm.overrides.editor || {}).model || '';
+  llm_creator_model.value = (c.llm.overrides.creator || {}).model || '';
+  fs_appid.value = c.feishu.appid; fs_secret.value = c.feishu.secret;
+  fs_space.value = c.feishu.space_id; fs_parent.value = c.feishu.parent_node_token;
+  wx_gateway.value = c.wechat.gateway_url;
+  wx_dm_enabled.checked = !!c.wechat.dm_enabled;
+  wx_room_enabled.checked = !!c.wechat.room_enabled;
+  (c.wechat.dm || []).forEach(d => addRow('dm', d.wxid, d.enabled));
+  (c.wechat.room || []).forEach(r => addRow('room', r.roomName, r.enabled));
+  blocked.value = (c.blocked_keywords || []).join('\n');
+}
+
+btnSave.addEventListener('click', async () => {
+  const body = {
+    llm: {
+      base_url: llm_base.value.trim(), api_key: llm_key.value.trim(), model: llm_model.value.trim(),
+      overrides: {
+        translate: { model: llm_translate_model.value.trim() },
+        editor: { model: llm_editor_model.value.trim() },
+        creator: { model: llm_creator_model.value.trim() }
+      }
+    },
+    feishu: {
+      appid: fs_appid.value.trim(), secret: fs_secret.value.trim(),
+      space_id: fs_space.value.trim(), parent_node_token: fs_parent.value.trim()
+    },
+    wechat: {
+      gateway_url: wx_gateway.value.trim(),
+      dm_enabled: wx_dm_enabled.checked, room_enabled: wx_room_enabled.checked,
+      dm: readRows('dm'), room: readRows('room')
+    },
+    blocked_keywords: blocked.value.split('\n').map(s => s.trim()).filter(Boolean)
+  };
+  try {
+    await api('/api/config', { method: 'PUT', body });
+    toast('配置已保存');
+  } catch (e) { toast(e.message, 4000); }
+});
+
+load().catch(e => toast(e.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信源配置 · AI 资讯聚合</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="nav"></div>
+<div class="wrap">
+  <div class="card">
+    <h2 id="formTitle">新增信源</h2>
+    <input type="hidden" id="f_id">
+    <div class="grid2">
+      <div class="field"><label>名称</label><input type="text" id="f_name" placeholder="如：机器之心"></div>
+      <div class="field"><label>类型</label>
+        <select id="f_type">
+          <option value="rsshub">rsshub（拼接 RSSHUB_BASE_URL + 路由）</option>
+          <option value="rss">rss（直接请求 URL）</option>
+        </select>
+      </div>
+      <div class="field"><label>源（rsshub 填路由如 /36kr/newsflashes；rss 填完整 URL）</label>
+        <input type="text" id="f_source" placeholder="/36kr/newsflashes 或 https://example.com/feed.xml"></div>
+      <div class="field"><label>拉取条数上限（仅 rsshub，0 为不限）</label>
+        <input type="number" id="f_pull_limit" value="10" min="0"></div>
+    </div>
+    <div style="display:flex;gap:24px;margin:6px 0 14px;">
+      <label class="switch-row"><input type="checkbox" id="f_enabled" checked> 启用</label>
+      <label class="switch-row"><input type="checkbox" id="f_translate"> 拉取时自动翻译为中文</label>
+    </div>
+    <button class="btn primary" id="btnSave">保存</button>
+    <button class="btn" id="btnReset" style="display:none">取消编辑</button>
+  </div>
+  <div class="card">
+    <h2>信源列表</h2>
+    <table class="list">
+      <thead><tr><th>名称</th><th>类型</th><th>源</th><th>条数</th><th>翻译</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+<script>
+document.getElementById('nav').innerHTML = nav('sources.html');
+let sources = [];
+
+async function load() {
+  sources = await api('/api/sources');
+  document.getElementById('tbody').innerHTML = sources.map(s => `<tr>
+    <td>${esc(s.name)}</td>
+    <td><span class="badge ${s.type === 'rss' ? 'red' : ''}">${s.type}</span></td>
+    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.source)}</td>
+    <td>${s.type === 'rsshub' ? s.pull_limit : '-'}</td>
+    <td>${s.translate ? '✓' : '-'}</td>
+    <td><span class="badge ${s.enabled ? '' : 'gray'}">${s.enabled ? '启用' : '停用'}</span></td>
+    <td>
+      <button class="btn small" onclick="edit(${s.id})">编辑</button>
+      <button class="btn small" onclick="del(${s.id})">删除</button>
+    </td>
+  </tr>`).join('');
+}
+
+function edit(id) {
+  const s = sources.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('formTitle').textContent = `编辑信源 #${id}`;
+  f_id.value = s.id; f_name.value = s.name; f_type.value = s.type;
+  f_source.value = s.source; f_pull_limit.value = s.pull_limit;
+  f_enabled.checked = !!s.enabled; f_translate.checked = !!s.translate;
+  btnReset.style.display = '';
+  window.scrollTo(0, 0);
+}
+
+function resetForm() {
+  document.getElementById('formTitle').textContent = '新增信源';
+  f_id.value = ''; f_name.value = ''; f_source.value = '';
+  f_type.value = 'rsshub'; f_pull_limit.value = 10;
+  f_enabled.checked = true; f_translate.checked = false;
+  btnReset.style.display = 'none';
+}
+
+async function del(id) {
+  if (!confirm('确定删除该信源？（已入库的资讯条目会保留）')) return;
+  await api(`/api/sources/${id}`, { method: 'DELETE' });
+  toast('已删除');
+  load();
+}
+
+btnSave.addEventListener('click', async () => {
+  const body = {
+    name: f_name.value.trim(), type: f_type.value, source: f_source.value.trim(),
+    enabled: f_enabled.checked, pull_limit: parseInt(f_pull_limit.value, 10) || 0,
+    translate: f_translate.checked
+  };
+  try {
+    if (f_id.value) await api(`/api/sources/${f_id.value}`, { method: 'PUT', body });
+    else await api('/api/sources', { method: 'POST', body });
+    toast('已保存');
+    resetForm();
+    load();
+  } catch (e) { toast(e.message, 4000); }
+});
+btnReset.addEventListener('click', resetForm);
+
+load().catch(e => toast(e.message));
+</script>
+</body>
+</html>

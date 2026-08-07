@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  /* 详情图模板 1080x1440：用户图片居中展示 + 暖色边框 */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1080px; height: 1440px; overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", "Noto Color Emoji", sans-serif;
+    background: linear-gradient(160deg, #fff6ea 0%, #ffe7d8 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .frame {
+    background: #ffffff; border-radius: 28px; padding: 26px;
+    box-shadow: 0 18px 60px rgba(180, 90, 40, 0.18);
+    max-width: 940px; max-height: 1150px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .frame img { max-width: 888px; max-height: 1098px; border-radius: 16px; display: block; }
+  .caption {
+    margin-top: 40px; color: #8a6a52; font-weight: 600; text-align: center;
+    max-width: 860px; padding: 0 40px; line-height: 1.5;
+  }
+  .page {
+    position: absolute; bottom: 56px; right: 70px;
+    background: linear-gradient(120deg, #ff2442, #ff7a45); color: #fff;
+    border-radius: 999px; padding: 10px 30px; font-size: 28px; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="frame"><img id="img" alt=""></div>
+  <div class="caption" id="caption"></div>
+  <div class="page" id="page"></div>
+<script>
+// ===== 字号自适应：按字符数分档调整 font-size（务必保留该能力）=====
+function fitFont(el, text, tiers) {
+  const len = (text || '').length;
+  let size = tiers[tiers.length - 1].size;
+  for (const t of tiers) { if (len <= t.max) { size = t.size; break; } }
+  el.style.fontSize = size + 'px';
+}
+
+const d = window.__DATA__ || {};
+const img = document.getElementById('img');
+img.src = d.image || '';
+const caption = d.title || '';
+document.getElementById('caption').textContent = caption;
+document.getElementById('page').textContent = (d.index || 1) + ' / ' + (d.total || 1);
+
+fitFont(document.getElementById('caption'), caption, [
+  { max: 10, size: 44 }, { max: 20, size: 38 }, { max: 40, size: 32 }, { max: 999, size: 26 }
+]);
+</script>
+</body>
+</html>
