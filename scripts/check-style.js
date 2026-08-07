@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // 样式红线自检：扫描 public/ 与 templates/ 下的 css/html，
 // 命中 蓝紫色系关键词 或 border-left 即以非零退出
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const DIRS = ['public', 'templates'];
 const PATTERN = /blue|purple|violet|indigo|border-left/i;

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>News to Card Fixture</title>
+    <link>https://example.com</link>
+    <description>Local end-to-end fixture</description>
+    <item>
+      <guid>fixture-news-1</guid>
+      <title>Fixture AI News</title>
+      <description>这是用于验证资讯到卡片完整流程的摘要。它包含足够清晰的文字，便于检查草稿传递、分页与导出。</description>
+      <link>https://example.com/fixture-news</link>
+      <pubDate>Fri, 07 Aug 2026 08:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
