@@ -3,6 +3,8 @@ import { NewsPage } from '../features/news/NewsPage';
 import { SettingsPage } from '../features/news/SettingsPage';
 import { SourcesPage } from '../features/news/SourcesPage';
 import '../features/news/news.css';
+import { CardEditorPage } from '../features/cards/CardEditorPage';
+import '../features/cards/cards.css';
 
 function Placeholder({ title }: { title: string }) {
   return <section><h1>{title}</h1></section>;
@@ -32,7 +34,7 @@ export function AppRoutes() {
         <Route path="/news" element={<NewsPage />} />
         <Route path="/sources" element={<SourcesPage />} />
         <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/cards/:draftId" element={<Placeholder title="卡片编辑器" />} />
+        <Route path="/cards/:draftId" element={<CardEditorPage />} />
         <Route path="*" element={<Placeholder title="页面不存在" />} />
       </Route>
     </Routes>
