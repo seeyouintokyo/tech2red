@@ -15,7 +15,7 @@ export function getRepository(): Repository {
     }
     const dataDirectory = process.env.DATA_DIR ?? join(process.cwd(), 'data');
     mkdirSync(dataDirectory, { recursive: true });
-    repository = createSqliteRepository(join(dataDirectory, 'app.db'), { seedDefaults: true });
+    repository = createSqliteRepository(join(dataDirectory, 'app.db'), { seedDefaults: process.env.SEED_DEFAULT_SOURCES !== '0' });
   }
   return repository;
 }

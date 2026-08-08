@@ -21,7 +21,7 @@ export function NewsPage() {
       <div className="page-heading"><div><p className="eyebrow">RSS / RSSHub</p><h1>资讯</h1><p>聚合值得阅读的内容，一键进入卡片编辑器。</p></div><button className="button primary" disabled={loading} onClick={handleFetch}>{loading ? '处理中…' : '立即拉取'}</button></div>
       {error && <p className="notice error" role="alert">{error}</p>}
       {summary && <FetchSummary summary={summary} />}
-      {!loading && items.length === 0 && <div className="empty">暂无资讯。请先添加信源并执行拉取。</div>}
+      {!loading && items.length === 0 && <div className="empty">暂无资讯。请先在“信源”页启用预置源或添加信源，再执行拉取。</div>}
       <div className="news-grid">{items.map((item) => <NewsItemCard key={item.id} item={item} busy={busyId === item.id} onCreateDraft={() => void handleDraft(item.id)} onRemove={() => void handleRemove(item.id)} />)}</div>
     </section>
   );

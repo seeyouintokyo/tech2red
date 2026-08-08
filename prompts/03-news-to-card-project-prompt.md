@@ -22,7 +22,7 @@ LLM_API_KEY=
 LLM_MODEL=
 ```
 
-本地没有密钥时支持 `AI_MODE=mock`，使测试和演示可运行。AI 输入原始标题、摘要、来源和链接，输出严格 JSON：
+AI 输入原始标题、摘要、来源和链接，输出严格 JSON。没有有效 AI 配置时，界面应明确提示用户先在设置页配置，不得伪造已完成的润色结果：
 
 ```json
 {
@@ -62,8 +62,8 @@ AI 不得编造事实，不得覆盖原始资讯，失败时保留原文。用�
 - 抓取超时 20 秒，响应不超过 2MB，并发上限 4。
 - API 使用 Zod 校验，错误统一为 `{ error: { code, message } }`。
 - 所有内容按纯文本渲染，密钥不能进入前端构建产物。
-- 用 Vitest、Testing Library、Supertest 和 Playwright 覆盖 RSS 去重、预置源、AI mock、AI 失败保留原文、标题防溢出、分页、PNG、ZIP 和移动端流程。
+- 用 Vitest、Testing Library、Supertest 和 Playwright 覆盖 RSS 去重、预置源、AI 配置、AI 失败保留原文、标题防溢出、分页、PNG、ZIP 和移动端流程。
 
 ## 验收
 
-执行 `npm test`、`npm run build`、`npm run test:e2e`。端到端流程必须完成：新增或使用预置源 → 拉取 → 二次拉取不重复 → 进入卡片 → AI mock 润色 → 应用到卡片 → 切换五种主题 → 下载并验证 900×1200 PNG 和有序非空 ZIP。项目 README 必须说明环境变量、预置源、运行命令和真实 AI 配置方式。
+执行 `npm test`、`npm run build`、`npm run test:e2e`。端到端流程必须完成：新增或使用预置源 → 拉取 → 二次拉取不重复 → 进入卡片 → 配置 AI 并翻译润色 → 应用到卡片 → 切换五种主题 → 下载并验证 900×1200 PNG 和有序非空 ZIP。项目 README 必须说明环境变量、预置源、运行命令和真实 AI 配置方式。

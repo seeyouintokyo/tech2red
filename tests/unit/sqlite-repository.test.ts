@@ -12,13 +12,13 @@ afterEach(() => {
 });
 
 describe('SQLite repository', () => {
-  it('seeds curated sources only for the application repository', async () => {
+  it('seeds curated sources with a small enabled starter set', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'news-to-card-seed-'));
     directories.push(directory);
     const repository = createSqliteRepository(join(directory, 'test.db'), { seedDefaults: true });
     const sources = await repository.listSources();
     expect(sources.map((source) => source.name)).toContain('GitHub Trending（周榜）');
-    expect(sources.every((source) => source.enabled === false)).toBe(true);
+    expect(sources.filter((source) => source.enabled).map((source) => source.name)).toEqual(['少数派', 'TW93 潮流周刊', 'HelloGitHub']);
     await repository.close();
   });
 

@@ -1,4 +1,5 @@
 import type { CardDraft } from '../../repositories/types';
+import { getAiConfig } from './config';
 
 export interface PolishedDraft {
   cardTitle: string;
@@ -27,9 +28,10 @@ function endpoint(baseUrl: string) { const base = baseUrl.replace(/\/+$/, ''); r
 
 export async function polishDraft(draft: CardDraft, style = '专业简洁'): Promise<PolishedDraft> {
   if (process.env.AI_MODE === 'mock') return mockPolish(draft);
-  const baseUrl = process.env.LLM_BASE_URL;
-  const apiKey = process.env.LLM_API_KEY;
-  const model = process.env.LLM_MODEL;
+  const config = getAiConfig();
+  const baseUrl = config.baseUrl;
+  const apiKey = config.apiKey;
+  const model = config.model;
   if (!baseUrl || !apiKey || !model) throw new Error('AI 未配置：请设置 LLM_BASE_URL、LLM_API_KEY 和 LLM_MODEL');
   const response = await fetch(endpoint(baseUrl), { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}` }, body: JSON.stringify({ model, temperature: .5, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: '你是严谨的中文内容编辑。根据资讯标题和摘要生成小红书草稿。不得编造事实，必须保留来源。只输出 JSON，字段为 cardTitle、cardSubtitle、noteTitle、summary、body、tags、sourceNote。cardTitle 不超过 36 字符，cardSubtitle 不超过 24 字符，noteTitle 不超过 45 字符，summary 不超过 140 字。' }, { role: 'user', content: JSON.stringify({ title: draft.article.title, subtitle: draft.article.subtitle, summary: inputText(draft), source: draft.sourceName, sourceUrl: draft.sourceUrl, style }) }] }), signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw new Error(`AI 请求失败：HTTP ${response.status}`);

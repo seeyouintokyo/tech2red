@@ -4,7 +4,7 @@
 
 ## AI 最小链路
 
-卡片页面必须提供“AI 翻译并润色”区域。服务端读取原始标题、摘要、来源和原文链接，调用 OpenAI 兼容 Chat Completions API，返回结构化 JSON：`cardTitle`、`cardSubtitle`、`noteTitle`、`summary`、`body`、`tags`、`sourceNote`。AI 不得覆盖原始 RSS 内容，失败时保留原文；用户可以逐字段修改并点击“应用到卡片”。通过 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL` 配置部署环境；提供 `AI_MODE=mock` 让本地无密钥运行测试。不要自动发布到外部平台。
+卡片页面必须提供“AI 翻译并润色”区域。服务端读取原始标题、摘要、来源和原文链接，调用 OpenAI 兼容 Chat Completions API，返回结构化 JSON：`cardTitle`、`cardSubtitle`、`noteTitle`、`summary`、`body`、`tags`、`sourceNote`。AI 不得覆盖原始 RSS 内容，失败时保留原文；用户可以逐字段修改并点击“应用到卡片”。通过 `LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL` 配置部署环境，也要在设置页提供同样的配置入口。不要自动发布到外部平台。
 
 ## 技术栈与架构
 

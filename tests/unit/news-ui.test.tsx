@@ -40,5 +40,9 @@ describe('news interface', () => {
     render(<SettingsPage />);
     expect(screen.getByText('更多功能开发中')).toBeInTheDocument();
     expect(screen.getByText(/原有设置逻辑已保留/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Base URL')).toBeInTheDocument();
+    expect(screen.getByLabelText('API Key')).toBeInTheDocument();
+    expect(screen.getByLabelText('模型名称')).toBeInTheDocument();
+    expect(screen.queryByText(/mock/i)).not.toBeInTheDocument();
   });
 });

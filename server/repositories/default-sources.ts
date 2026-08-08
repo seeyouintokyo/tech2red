@@ -1,10 +1,10 @@
 import type { CreateSourceInput } from './types';
 
-// 首次启动预置：默认停用，用户确认后再启用，避免首次拉取产生大量外部请求。
+// 首次启动预置：启用少量稳定信源，其余信源由用户按需开启。
 export const DEFAULT_SOURCES: CreateSourceInput[] = [
-  { name: '少数派', type: 'rss', source: 'https://sspai.com/feed', enabled: false, pullLimit: 20 },
-  { name: 'TW93 潮流周刊', type: 'rss', source: 'https://weekly.tw93.fun/rss.xml', enabled: false, pullLimit: 20 },
-  { name: 'HelloGitHub', type: 'rss', source: 'http://hellogithub.com/rss', enabled: false, pullLimit: 20 },
+  { name: '少数派', type: 'rss', source: 'https://sspai.com/feed', enabled: true, pullLimit: 20 },
+  { name: 'TW93 潮流周刊', type: 'rss', source: 'https://weekly.tw93.fun/rss.xml', enabled: true, pullLimit: 20 },
+  { name: 'HelloGitHub', type: 'rss', source: 'http://hellogithub.com/rss', enabled: true, pullLimit: 20 },
   { name: '阮一峰的网络日志', type: 'rss', source: 'https://www.ruanyifeng.com/blog/atom.xml', enabled: false, pullLimit: 20 },
   { name: '美团技术团队', type: 'rss', source: 'https://tech.meituan.com/feed', enabled: false, pullLimit: 20 },
   { name: 'V2EX', type: 'rss', source: 'https://www.v2ex.com/index.xml', enabled: false, pullLimit: 20 },

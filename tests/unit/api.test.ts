@@ -45,4 +45,25 @@ describe('News to Card API', () => {
     });
     await repository.close();
   });
+
+  it('configures an OpenAI-compatible LLM without returning the API key', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'news-to-card-api-'));
+    directories.push(directory);
+    const repository = createSqliteRepository(join(directory, 'test.db'));
+    const app = createApp({ repository });
+
+    await request(app).get('/api/settings/ai').expect(200).expect(({ body }) => {
+      expect(body).toHaveProperty('configured');
+      expect(body).not.toHaveProperty('apiKey');
+    });
+    await request(app).put('/api/settings/ai').send({ baseUrl: 'https://api.openai.com/v1', apiKey: 'secret', model: 'gpt-4o-mini' }).expect(200).expect(({ body }) => {
+      expect(body).toMatchObject({ baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', configured: true });
+      expect(body).not.toHaveProperty('apiKey');
+    });
+    await request(app).get('/api/settings/ai').expect(200).expect(({ body }) => {
+      expect(body).toMatchObject({ baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', configured: true });
+      expect(body).not.toHaveProperty('apiKey');
+    });
+    await repository.close();
+  });
 });
