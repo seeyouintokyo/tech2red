@@ -14,7 +14,7 @@ export function createApp(dependencies: AppDependencies = {}) {
   const repository = dependencies.repository ?? getRepository();
   const app = express();
   app.use(express.json({ limit: '256kb' }));
-  app.get('/api/health', (_request, response) => response.json({ ok: true }));
+  app.get('/api/health', (_request, response) => response.json({ ok: true, ai: { mode: process.env.AI_MODE === 'mock' ? 'mock' : 'openai-compatible', configured: process.env.AI_MODE === 'mock' || Boolean(process.env.LLM_BASE_URL && process.env.LLM_API_KEY && process.env.LLM_MODEL), model: process.env.LLM_MODEL || null } }));
   app.use('/api/sources', createSourcesRouter(repository));
   app.use('/api/fetch', createRssRouter(repository, dependencies.fetchText));
   app.use('/api/items', createItemsRouter(repository));
