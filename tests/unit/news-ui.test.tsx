@@ -36,13 +36,9 @@ describe('news interface', () => {
     expect(screen.getByText(/timeout/)).toBeInTheDocument();
   });
 
-  it('saves RSSHub URL and trimmed non-empty blocked keywords', async () => {
-    vi.mocked(api.getRssSettings).mockResolvedValue({ rssHubBaseUrl: 'https://rsshub.app', blockedKeywords: [] });
-    vi.mocked(api.saveRssSettings).mockImplementation(async (settings) => settings);
+  it('marks advanced settings as under development without deleting the route', async () => {
     render(<SettingsPage />);
-    const user = userEvent.setup();
-    await user.type(await screen.findByLabelText('屏蔽关键词'), ' 广告\n\n推广 ');
-    await user.click(screen.getByRole('button', { name: '保存设置' }));
-    await waitFor(() => expect(api.saveRssSettings).toHaveBeenCalledWith({ rssHubBaseUrl: 'https://rsshub.app', blockedKeywords: ['广告', '推广'] }));
+    expect(screen.getByText('更多功能开发中')).toBeInTheDocument();
+    expect(screen.getByText(/原有设置逻辑已保留/)).toBeInTheDocument();
   });
 });

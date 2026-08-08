@@ -5,7 +5,7 @@ export function SettingsPage() {
   const [url, setUrl] = useState('');
   const [keywords, setKeywords] = useState('');
   const [message, setMessage] = useState('');
-  useEffect(() => { void getRssSettings().then((settings) => { setUrl(settings.rssHubBaseUrl); setKeywords(settings.blockedKeywords.join('\n')); }); }, []);
+  // 原设置逻辑保留，但当前页面按产品要求暂时禁用。
   const submit = async (event: FormEvent) => { event.preventDefault(); await saveRssSettings({ rssHubBaseUrl: url.trim(), blockedKeywords: keywords.split('\n').map((value) => value.trim()).filter(Boolean) }); setMessage('设置已保存'); };
-  return <section><div className="page-heading"><div><p className="eyebrow">RSS</p><h1>设置</h1></div></div><form className="panel settings-form" onSubmit={submit}><label>RSSHub 地址<input type="url" required value={url} onChange={(e) => setUrl(e.target.value)} /></label><label>屏蔽关键词<textarea rows={7} value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="每行一个关键词" /></label><button className="button primary">保存设置</button>{message && <p className="success" role="status">{message}</p>}</form></section>;
+  return <section><div className="page-heading"><div><p className="eyebrow">更多功能</p><h1>开发中</h1><p>系统设置暂时关闭，RSS 与 AI 配置将通过部署环境管理。</p></div></div><div className="panel feature-disabled"><span className="feature-badge">更多功能开发中</span><h2>设置中心</h2><p>该功能暂不开放。原有设置逻辑已保留，后续将支持 RSSHub、关键词和 AI 配置的可视化管理。</p></div></section>;
 }

@@ -25,4 +25,5 @@ input, select, textarea { width: 100%; border: 1px solid #cad5ce; border-radius:
 .checkbox { display: flex; align-items: center; grid-template-columns: auto 1fr; }.checkbox input { width: auto; }
 .source-list { display: grid; gap: .75rem; margin-top: 1rem; }.source-row { display: flex; justify-content: space-between; gap: 1rem; }.source-row small, .source-row code { display: block; margin-top: .4rem; color: #708077; overflow-wrap: anywhere; }
 .settings-form { max-width: 680px; display: grid; gap: 1rem; }.settings-form .button { justify-self: start; }.success { color: #176f4c; }
+.feature-disabled { max-width: 680px; }.feature-disabled h2 { margin: 1rem 0 .5rem; }.feature-disabled p { color: #68766f; line-height: 1.7; }.feature-badge { display: inline-block; padding: .45rem .7rem; border-radius: 999px; color: #6b5b12; background: #fff4c7; font-size: .85rem; font-weight: 700; }
 @media (max-width: 700px) { .page-heading, .source-row { align-items: stretch; flex-direction: column; }.source-form { grid-template-columns: 1fr; }.wide { grid-column: auto; }.page-heading .button { width: 100%; }.card-actions .button { flex: 1; } }
