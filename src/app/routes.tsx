@@ -14,7 +14,7 @@ function AppLayout() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <NavLink className="brand" to="/news">News to Card</NavLink>
+        <NavLink className="brand" to="/news">tech2card</NavLink>
         <nav aria-label="主导航">
           <NavLink to="/news">资讯</NavLink>
           <NavLink to="/sources">信源</NavLink>

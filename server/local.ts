@@ -15,4 +15,4 @@ if (existsSync(distDirectory)) {
 }
 
 const port = Number(process.env.PORT ?? 3001);
-app.listen(port, () => console.log(`News to Card: http://localhost:${port}`));
+app.listen(port, () => console.log(`tech2card: http://localhost:${port}`));

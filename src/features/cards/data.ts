@@ -8,4 +8,4 @@ export const THEMES: Array<{ id: ThemeId; name: string; caption: string }> = [
   { id: 'geek', name: '极客黑', caption: '终端与代码感' },
 ];
 
-export const DEFAULT_STYLE: CardStyle = { fontFamily: 'system-ui, -apple-system, "PingFang SC", sans-serif', titleSize: 38, bodySize: 18, lineHeight: 1.75, background: '#edf4ff', text: '#12213d', accent: '#2563eb', backgroundImage: '', overlay: .18, watermark: '@ News to Card', showWatermark: true };
+export const DEFAULT_STYLE: CardStyle = { fontFamily: 'system-ui, -apple-system, "PingFang SC", sans-serif', titleSize: 38, bodySize: 18, lineHeight: 1.75, background: '#edf4ff', text: '#12213d', accent: '#2563eb', backgroundImage: '', overlay: .18, watermark: '@ tech2card', showWatermark: true };

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { AppRoutes } from '../../src/app/routes';
 
 describe('application shell', () => {
-  it('shows the News to Card navigation', () => {
+  it('shows the tech2card navigation', () => {
     render(
       <MemoryRouter initialEntries={['/news']}>
         <AppRoutes />
