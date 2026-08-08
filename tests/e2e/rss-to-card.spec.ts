@@ -19,6 +19,9 @@ test('RSS item becomes editable cards and downloads as PNG and ZIP', async ({ pa
   await expect(page).toHaveURL(/\/cards\//);
   await expect(page.getByLabel('封面标题')).toHaveValue('Fixture AI News');
   await expect(page.getByText(/用于验证资讯到卡片完整流程的摘要/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'AI 翻译并润色' }).click();
+  await expect(page.getByLabel('卡片摘要')).toBeVisible();
+  await page.getByRole('button', { name: '应用到卡片' }).click();
 
   await page.getByRole('button', { name: '视觉样式' }).click();
   for (const theme of ['科技蓝', '极简白', '备忘录', '大字报', '极客黑']) {
