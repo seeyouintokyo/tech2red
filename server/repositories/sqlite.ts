@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import Database from 'better-sqlite3';
 
 import type { CardDraft, CardDraftInput, CreateSourceInput, NewsItem, NewsItemInput, Repository, RssSettings, Source } from './types';
+import { DEFAULT_SOURCES } from './default-sources';
 
 type Row = Record<string, unknown>;
 const defaultSettings: RssSettings = { rssHubBaseUrl: 'https://rsshub.app', blockedKeywords: [] };
@@ -21,10 +22,16 @@ function mapDraft(row: Row): CardDraft {
   return { id: String(row.id), article: JSON.parse(String(row.article_json)), sourceName: String(row.source_name), sourceUrl: String(row.source_url), theme: String(row.theme), style: JSON.parse(String(row.style_json)), createdAt: String(row.created_at), updatedAt: String(row.updated_at) };
 }
 
-export function createSqliteRepository(filename: string): Repository {
+export function createSqliteRepository(filename: string, options: { seedDefaults?: boolean } = {}): Repository {
   const database = new Database(filename);
   const schemaPath = join(dirname(fileURLToPath(import.meta.url)), 'schema.sql');
   database.exec(readFileSync(schemaPath, 'utf8'));
+  const sourceCount = database.prepare('SELECT COUNT(*) AS count FROM sources').get() as { count: number };
+  if (options.seedDefaults && Number(sourceCount.count) === 0) {
+    const insert = database.prepare('INSERT INTO sources (name, type, source, enabled, pull_limit) VALUES (?, ?, ?, ?, ?)');
+    const seed = database.transaction(() => { for (const item of DEFAULT_SOURCES) insert.run(item.name, item.type, item.source, Number(item.enabled), item.pullLimit); });
+    seed();
+  }
 
   return {
     async listSources() { return (database.prepare('SELECT * FROM sources ORDER BY id').all() as Row[]).map(mapSource); },

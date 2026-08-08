@@ -12,6 +12,16 @@ afterEach(() => {
 });
 
 describe('SQLite repository', () => {
+  it('seeds curated sources only for the application repository', async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'news-to-card-seed-'));
+    directories.push(directory);
+    const repository = createSqliteRepository(join(directory, 'test.db'), { seedDefaults: true });
+    const sources = await repository.listSources();
+    expect(sources.map((source) => source.name)).toContain('GitHub Trending（周榜）');
+    expect(sources.every((source) => source.enabled === false)).toBe(true);
+    await repository.close();
+  });
+
   it('stores sources and deduplicates items by source and guid', async () => {
     const directory = mkdtempSync(join(tmpdir(), 'news-to-card-'));
     directories.push(directory);

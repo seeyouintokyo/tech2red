@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import type { CardDraft, CardDraftInput, NewsItem, NewsItemInput, Repository, RssSettings, Source } from './types';
+import { DEFAULT_SOURCES } from './default-sources';
 
 type Row = Record<string, unknown>;
 const defaults: RssSettings = { rssHubBaseUrl: 'https://rsshub.app', blockedKeywords: [] };
@@ -15,6 +16,10 @@ export function createPostgresRepository(databaseUrl: string): Repository {
     await sql`CREATE TABLE IF NOT EXISTS items (id BIGSERIAL PRIMARY KEY, source_id BIGINT NOT NULL REFERENCES sources(id) ON DELETE CASCADE, guid TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', pub_date TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(source_id,guid))`;
     await sql`CREATE TABLE IF NOT EXISTS drafts (id UUID PRIMARY KEY, article_json JSONB NOT NULL, source_name TEXT NOT NULL, source_url TEXT NOT NULL, theme TEXT NOT NULL, style_json JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL, updated_at TIMESTAMPTZ NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value_json JSONB NOT NULL)`;
+    const counts = await sql`SELECT COUNT(*)::int AS count FROM sources` as Array<{ count: number }>;
+    if (Number(counts[0]?.count ?? 0) === 0) {
+      for (const item of DEFAULT_SOURCES) await sql`INSERT INTO sources (name,type,source,enabled,pull_limit) VALUES (${item.name},${item.type},${item.source},${item.enabled},${item.pullLimit})`;
+    }
   })();
   return {
     async listSources() { await ready; return (await sql`SELECT * FROM sources ORDER BY id` as Row[]).map(source); },

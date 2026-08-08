@@ -69,8 +69,18 @@ npx playwright install chromium
 | `RSSHUB_BASE_URL` | RSSHub 公共或自建实例地址 |
 | `DATA_DIR` | 本地 SQLite 数据目录，默认 `./data` |
 | `PORT` | 本地同源服务端口，默认 `3001` |
+| `LLM_BASE_URL` | OpenAI 兼容 Chat Completions 地址 |
+| `LLM_API_KEY` | 服务端 AI 密钥，不提交到 Git |
+| `LLM_MODEL` | AI 模型名称 |
+| `AI_MODE` | 本地可设为 `mock`，默认使用真实 API |
 
 不要提交真实密钥或运行数据库。
+
+## 预置信源
+
+首次启动会预置一组精选 RSS/RSSHub 信源，全部默认停用，用户可以在“信源”页面逐个启用：少数派、TW93 潮流周刊、HelloGitHub、阮一峰的网络日志、美团技术团队、V2EX、极客公园、GitHub Trending（周榜）、知乎热榜、掘金前端。
+
+清单参考了 [top-rss-list](https://github.com/weekend-project-space/top-rss-list)，只选取适合演示和技术资讯场景的条目；用户仍可手动复制该项目中的其他 RSS 地址添加到自己的实例。
 
 ## 页面与目录
 
